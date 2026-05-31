@@ -29,6 +29,7 @@ echo "🔨 [3/4] กำลัง Build โค้ดเป็นแอป Linux (
 # บังคับลดขนาด Memory และปิดโหมดบางอย่างเพื่อแก้บั๊กหลุดกลางคัน
 export NODE_OPTIONS="--max-old-space-size=4096"
 export NEXT_PRIVATE_BUILD_WORKER=1
+rm -rf electron/dist-electron
 npm run electron:build:linux
 
 # 4. ค้นหาไฟล์ .deb ล่าสุดและติดตั้งทับ
