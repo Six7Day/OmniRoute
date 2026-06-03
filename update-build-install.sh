@@ -12,8 +12,18 @@ echo "🔄 [1/4] กำลังดึงข้อมูลล่าสุดจ
 git restore .source/browser.ts .source/server.ts 2>/dev/null || true
 git checkout electron/package-lock.json 2>/dev/null || true
 
+# เซฟโค้ดที่คุณแก้ค้างไว้ชั่วคราว (รวมถึงไฟล์ใหม่ที่ยังไม่เข้า git)
+STASH_MSG="auto-stash-$(date +%s)"
+git stash push -u -m "$STASH_MSG" >/dev/null 2>&1 || true
+
 git fetch upstream
 git rebase upstream/main
+
+# นำโค้ดที่เซฟไว้กลับมาคืนที่เดิม
+if git stash list | grep -q "$STASH_MSG"; then
+    echo "🔄 กำลังคืนค่าโค้ดที่คุณเพิ่งแก้ค้างไว้..."
+    git stash pop >/dev/null || echo "⚠️ คำเตือน: มีโค้ดบางส่วนชนกันตอนคืนค่า (Conflict) อาจต้องเข้าไปเช็คโค้ดดูอีกทีครับ"
+fi
 
 # 2. ติดตั้ง Dependencies
 echo "📦 [2/4] กำลังติดตั้ง Dependencies ตัวหลัก (npm install)..."
