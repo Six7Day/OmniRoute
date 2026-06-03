@@ -4220,7 +4220,12 @@ export async function handleChatCore({
     (translatedBody.conversationState?.history?.length ?? 0) +
       (translatedBody.conversationState?.currentMessage ? 1 : 0) ||
     0;
-  log?.debug?.("REQUEST", `${provider?.toUpperCase()} | ${model} | ${msgCount} msgs`);
+    
+  const reasoningLog = (body as any)?.reasoning_effort 
+    ? ` | reasoning_effort=${(body as any).reasoning_effort}` 
+    : ((body as any)?.reasoning?.effort ? ` | reasoning.effort=${(body as any).reasoning.effort}` : "");
+    
+  log?.info?.("REQUEST", `${provider?.toUpperCase()} | ${model} | ${msgCount} msgs${reasoningLog}`);
 
   // ── Tier 2: Authoritative per-model/provider token-limit check (provider now resolved) ──
   if (apiKeyInfo?.id) {
