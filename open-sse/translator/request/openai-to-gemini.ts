@@ -427,8 +427,10 @@ function openaiToGeminiBase(
             }
 
             // Gemini expects the signature on the functionCall part itself.
+            // If we are in a mode where missing signatures cause 400s (and we couldn't find one),
+            // safely default to the bypass string to protect against 400s.
             parts.push({
-              ...(embeddedThoughtSignature ? { thoughtSignature: embeddedThoughtSignature } : {}),
+              thoughtSignature: embeddedThoughtSignature || "skip_thought_signature_validator",
               functionCall: {
                 id: id,
                 name: sanitizeToolName(fn.name),

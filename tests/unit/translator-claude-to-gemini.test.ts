@@ -82,6 +82,7 @@ test("Claude -> Gemini maps system, thinking, tool use, tool result and tools", 
   assert.equal(result.contents[0].role, "model");
   assert.deepEqual(result.contents[0].parts[0] as any, { thought: true, text: "need tool" });
   assert.deepEqual(result.contents[0].parts[1] as any, {
+    thoughtSignature: "skip_thought_signature_validator",
     functionCall: { id: "tu_1", name: "weather", args: { city: "Tokyo" } },
   });
   assert.deepEqual(result.contents[1].parts[0] as any, {
@@ -164,7 +165,7 @@ test("Claude -> Gemini injects a fallback thoughtSignature on tool-call batches 
   assert.equal(result.contents.length, 1);
   assert.equal(result.contents[0].role, "model");
   assert.equal((result.contents[0].parts[0] as any).functionCall.name, "read_file");
-  assert.equal((result.contents[0].parts[0] as any).thoughtSignature, undefined);
+  assert.equal((result.contents[0].parts[0] as any).thoughtSignature, "skip_thought_signature_validator");
 });
 
 test("Claude -> Gemini sanitizes long tool names and exposes a restore map", () => {
