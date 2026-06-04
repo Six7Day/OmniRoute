@@ -4221,9 +4221,19 @@ export async function handleChatCore({
       (translatedBody.conversationState?.currentMessage ? 1 : 0) ||
     0;
     
-  const reasoningLog = (body as any)?.reasoning_effort 
-    ? ` | reasoning_effort=${(body as any).reasoning_effort}` 
-    : ((body as any)?.reasoning?.effort ? ` | reasoning.effort=${(body as any).reasoning.effort}` : "");
+  let reasoningLog = "";
+  const b = body as any;
+  if (b?.reasoning_effort) {
+    reasoningLog = ` | effort=${b.reasoning_effort}`;
+  } else if (b?.reasoning?.effort) {
+    reasoningLog = ` | effort=${b.reasoning.effort}`;
+  } else if (b?.thinking?.budget_tokens) {
+    reasoningLog = ` | budget=${b.thinking.budget_tokens}`;
+  } else if (b?.generationConfig?.thinkingConfig?.thinkingBudget) {
+    reasoningLog = ` | budget=${b.generationConfig.thinkingConfig.thinkingBudget}`;
+  } else if (b?.max_completion_tokens && b.model?.toLowerCase()?.includes("thinking")) {
+    reasoningLog = ` | budget(max)=${b.max_completion_tokens}`;
+  }
     
   log?.info?.("REQUEST", `${provider?.toUpperCase()} | ${model} | ${msgCount} msgs${reasoningLog}`);
 
